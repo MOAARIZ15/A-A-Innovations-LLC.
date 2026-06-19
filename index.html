@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body { background: #0f172a; padding: 2rem; }
+
+  h1 { text-align: center; color: #38bdf8; font-size: 22px; margin-bottom: 0.5rem; }
+  .subtitle { text-align: center; color: #64748b; font-size: 13px; margin-bottom: 2rem; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 16px;
+    padding: 1.5rem;
+    color: #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card.coming-soon { opacity: 0.6; pointer-events: none; }
+
+  .card-header { display: flex; align-items: center; gap: 12px; }
+  .icon {
+    width: 52px; height: 52px;
+    background: #0f172a;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+  }
+  .product-name { font-size: 14px; font-weight: 700; color: #f1f5f9; line-height: 1.3; }
+  .product-sub { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+  .product-price { font-size: 18px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
+
+  .desc { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+
+  label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 5px; }
+
+  .option-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .option-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    background: #0f172a;
+    color: #94a3b8;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+  .option-btn.active { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+
+  .qty-row { display: flex; align-items: center; gap: 10px; }
+  .qty-control {
+    display: flex; align-items: center;
+    border: 1px solid #334155; border-radius: 8px; overflow: hidden;
+  }
+  .qty-control button {
+    background: #0f172a; color: #94a3b8;
+    border: none; padding: 5px 12px;
+    font-size: 16px; cursor: pointer; transition: color 0.15s;
+  }
+  .qty-control button:hover { color: #38bdf8; }
+  .qty-control span { font-size: 13px; font-weight: 600; padding: 0 12px; color: #f1f5f9; }
+  .subtotal { margin-left: auto; font-size: 12px; color: #94a3b8; }
+  .subtotal strong { color: #38bdf8; }
+
+  .buy-btn {
+    width: 100%; padding: 11px;
+    font-size: 14px; font-weight: 600;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    color: #fff; border: none;
+    border-radius: 9px; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: auto;
+  }
+  .buy-btn:hover { opacity: 0.9; }
+  .buy-btn:active { transform: scale(0.98); }
+  .buy-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .coming-soon-badge {
+    width: 100%; padding: 11px;
+    font-size: 14px; font-weight: 600;
+    background: #334155; color: #64748b;
+    border: none; border-radius: 9px;
+    text-align: center; margin-top: auto;
+  }
+
+  .confirm-msg {
+    display: none; padding: 9px 12px;
+    background: #0f172a; border-radius: 7px;
+    border-left: 3px solid #22c55e;
+    font-size: 12px; color: #86efac;
+  }
+  .error-msg { border-left-color: #ef4444 !important; color: #fca5a5 !important; }
+
+  .cart-bar {
+    position: sticky; top: 0; z-index: 10;
+    background: #0f172a; border-bottom: 1px solid #334155;
+    padding: 0.75rem 1rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin: -2rem -2rem 2rem;
+    padding-left: 2rem; padding-right: 2rem;
+  }
+  .cart-bar span { font-size: 14px; color: #94a3b8; }
+  .cart-bar strong { color: #38bdf8; }
+  .cart-count {
+    background: #0ea5e9; color: #fff;
+    border-radius: 999px; padding: 3px 10px;
+    font-size: 13px; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="cart-bar">
+  <span>🛒 Cart: <strong id="cart-total">£0.00</strong></span>
+  <span class="cart-count" id="cart-count">0 items</span>
+</div>
+
+<h1>💻 Tech Store</h1>
+<p class="subtitle">Refurbished & new tech — laptops, desktops, components</p>
+
+<div class="grid">
+
+  <!-- Product 1: Dell Optiplex 1080 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">💙</div>
+      <div>
+        <div class="product-name">Dell Optiplex 1080</div>
+        <div class="product-sub">Refurbished · 512GB · 8GB RAM</div>
+        <div class="product-price" id="p1-price">Price on request</div>
+      </div>
+    </div>
+    <div class="desc">Our refurbished Dell Optiplex 1080 laptop with 512GB storage and 8GB RAM.</div>
+    <div>
+      <label>Processor</label>
+      <div class="option-group" id="p1-cpu">
+        <button class="option-btn" onclick="selectOpt(this,'p1-cpu','Intel Core i5',0,1)">Intel Core i5</button>
+        <button class="option-btn" onclick="selectOpt(this,'p1-cpu','Intel Pentium Gold',0,1)">Intel Pentium Gold</button>
+      </div>
+    </div>
+    <div class="qty-row">
+      <label style="margin:0;">Qty</label>
+      <div class="qty-control">
+        <button onclick="changeQty('p1',-1)">−</button>
+        <span id="p1-qty">1</span>
+        <button onclick="changeQty('p1',1)">+</button>
+      </div>
+      <div class="subtotal">Total: <strong id="p1-sub">—</strong></div>
+    </div>
+    <button class="buy-btn" id="p1-btn" onclick="handleBuy('p1','Dell Optiplex 1080',['p1-cpu'])">🛒 Add to Cart</button>
+    <div class="confirm-msg" id="p1-msg"><span id="p1-msg-txt"></span></div>
+  </div>
+
+  <!-- Product 2: Dell Optiplex Micro PC -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">🖥️</div>
+      <div>
+        <div class="product-name">Dell Optiplex Micro PC</div>
+        <div class="product-sub">Business & personal · Compact desktop</div>
+        <div class="product-price" id="p2-price">£299.99</div>
+      </div>
+    </div>
+    <div class="desc">The newest Dell Optiplex micro PC. For further info contact +447940196716.</div>
+    <div>
+      <label>RAM</label>
+      <div class="option-group" id="p2-ram">
+        <button class="option-btn" onclick="selectOpt(this,'p2-ram','8GB',0,2)">8GB</button>
+        <button class="option-btn" onclick="selectOpt(this,'p2-ram','16GB',50,2)">16GB +£50</button>
+        <button class="option-btn" onclick="selectOpt(this,'p2-ram','32GB',120,2)">32GB +£120</button>
+      </div>
+    </div>
+    <div class="qty-row">
+      <label style="margin:0;">Qty</label>
+      <div class="qty-control">
+        <button onclick="changeQty('p2',-1)">−</button>
+        <span id="p2-qty">1</span>
+        <button onclick="changeQty('p2',1)">+</button>
+      </div>
+      <div class="subtotal">Total: <strong id="p2-sub">£299.99</strong></div>
+    </div>
+    <button class="buy-btn" id="p2-btn" onclick="handleBuy('p2','Dell Optiplex Micro PC',['p2-ram'])">🛒 Add to Cart</button>
+    <div class="confirm-msg" id="p2-msg"><span id="p2-msg-txt"></span></div>
+  </div>
+
+  <!-- Product 3: Astro MX 3000 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">💧</div>
+      <div>
+        <div class="product-name">Astro MX 3000</div>
+        <div class="product-sub">Water Cooled PC · 64GB RAM · 5TB Storage</div>
+        <div class="product-price" id="p3-price">£1,999.99</div>
+      </div>
+    </div>
+    <div class="desc">Our water cooled beast. 64GB of RAM, 5TB of storage — built for extreme performance.</div>
+    <div class="qty-row">
+      <label style="margin:0;">Qty</label>
+      <div class="qty-control">
+        <button onclick="changeQty('p3',-1)">−</button>
+        <span id="p3-qty">1</span>
+        <button onclick="changeQty('p3',1)">+</button>
+      </div>
+      <div class="subtotal">Total: <strong id="p3-sub">£1,999.99</strong></div>
+    </div>
+    <button class="buy-btn" id="p3-btn" onclick="handleBuy('p3','Astro MX 3000',[])">🛒 Add to Cart</button>
+    <div class="confirm-msg" id="p3-msg"><span id="p3-msg-txt"></span></div>
+  </div>
+
+  <!-- Product 4: Lenovo Gaming RBL xTurbo 1000 -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">🎮</div>
+      <div>
+        <div class="product-name">Lenovo Gaming RBL xTurbo 1000</div>
+        <div class="product-sub">Gaming Laptop · Quiet & seamless</div>
+        <div class="product-price" id="p4-price">£599.99</div>
+      </div>
+    </div>
+    <div class="desc">Smooth gameplay for Fortnite, Valorant, Dead By Daylight and more mid-tier titles.</div>
+    <div class="qty-row">
+      <label style="margin:0;">Qty</label>
+      <div class="qty-control">
+        <button onclick="changeQty('p4',-1)">−</button>
+        <span id="p4-qty">1</span>
+        <button onclick="changeQty('p4',1)">+</button>
+      </div>
+      <div class="subtotal">Total: <strong id="p4-sub">£599.99</strong></div>
+    </div>
+    <button class="buy-btn" id="p4-btn" onclick="handleBuy('p4','Lenovo Gaming RBL xTurbo 1000',[])">🛒 Add to Cart</button>
+    <div class="confirm-msg" id="p4-msg"><span id="p4-msg-txt"></span></div>
+  </div>
+
+  <!-- Product 5: AMD Ryzen / Intel Core i5-13400F CPUs -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">⚙️</div>
+      <div>
+        <div class="product-name">AMD Ryzen / Intel Core i5-13400F</div>
+        <div class="product-sub">CPUs · Gaming & multitasking</div>
+        <div class="product-price" id="p5-price">Contact for price</div>
+      </div>
+    </div>
+    <div class="desc">Our newest CPUs — ideal for gaming and massive multitasking. More parts coming soon. Contact +44 7940196716.</div>
+    <div>
+      <label>Choose CPU</label>
+      <div class="option-group" id="p5-cpu">
+        <button class="option-btn" onclick="selectOpt(this,'p5-cpu','AMD Ryzen 7 7700',0,5)">AMD Ryzen 7 7700</button>
+        <button class="option-btn" onclick="selectOpt(this,'p5-cpu','Intel Core i5-13400F',0,5)">Intel i5-13400F</button>
+      </div>
+    </div>
+    <div class="qty-row">
+      <label style="margin:0;">Qty</label>
+      <div class="qty-control">
+        <button onclick="changeQty('p5',-1)">−</button>
+        <span id="p5-qty">1</span>
+        <button onclick="changeQty('p5',1)">+</button>
+      </div>
+      <div class="subtotal">Total: <strong id="p5-sub">—</strong></div>
+    </div>
+    <button class="buy-btn" id="p5-btn" onclick="handleBuy('p5','CPU',['p5-cpu'])">🛒 Add to Cart</button>
+    <div class="confirm-msg" id="p5-msg"><span id="p5-msg-txt"></span></div>
+  </div>
+
+  <!-- Product 6: Sony Bravia XLE - Coming Soon -->
+  <div class="card coming-soon">
+    <div class="card-header">
+      <div class="icon">📺</div>
+      <div>
+        <div class="product-name">Sony Bravia XLE Edition</div>
+        <div class="product-sub">Oldschool · Coming soon</div>
+        <div class="product-price">TBA</div>
+      </div>
+    </div>
+    <div class="desc">Coming soon! The oldschool Sony Bravia XLE edition. Stay tuned.</div>
+    <div class="coming-soon-badge">⏳ Coming Soon</div>
+  </div>
+
+</div>
+
+<script>
+  const basePrices = { p1: null, p2: 299.99, p3: 1999.99, p4: 599.99, p5: null };
+  const addons    = { p1: 0, p2: 0, p3: 0, p4: 0, p5: 0 };
+  const qtys      = { p1: 1, p2: 1, p3: 1, p4: 1, p5: 1 };
+  const choices   = { p1: {}, p2: {}, p3: {}, p4: {}, p5: {} };
+  let cartTotal   = 0;
+  let cartItems   = 0;
+
+  function selectOpt(btn, groupId, value, priceAddon, pid) {
+    const id = 'p' + pid;
+    document.querySelectorAll(`#${groupId} .option-btn`).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    choices[id][groupId] = value;
+    addons[id] = priceAddon;
+    updateSubtotal(id);
+  }
+
+  function updateSubtotal(id) {
+    const base = basePrices[id];
+    if (base === null) {
+      document.getElementById(id + '-sub').textContent = '—';
+      return;
+    }
+    const total = ((base + addons[id]) * qtys[id]).toFixed(2);
+    document.getElementById(id + '-sub').textContent = '£' + total;
+  }
+
+  function changeQty(id, delta) {
+    qtys[id] = Math.max(1, Math.min(5, qtys[id] + delta));
+    document.getElementById(id + '-qty').textContent = qtys[id];
+    updateSubtotal(id);
+  }
+
+  function handleBuy(id, name, requiredGroups) {
+    const msg = document.getElementById(id + '-msg');
+    const txt = document.getElementById(id + '-msg-txt');
+    const btn = document.getElementById(id + '-btn');
+
+    msg.className = 'confirm-msg';
+    msg.style.display = 'none';
+
+    for (const g of requiredGroups) {
+      if (!choices[id][g]) {
+        txt.textContent = '⚠️ Please select all options before adding to cart.';
+        msg.classList.add('error-msg');
+        msg.style.display = 'block';
+        return;
+      }
+    }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Adding...';
+
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = '🛒 Add to Cart';
+
+      const base = basePrices[id];
+      const optLabels = Object.values(choices[id]).join(', ');
+      let confirmText = '';
+
+      if (base !== null) {
+        const unit = base + addons[id];
+        const total = (unit * qtys[id]).toFixed(2);
+        cartTotal += parseFloat(total);
+        cartItems += qtys[id];
+        document.getElementById('cart-total').textContent = '£' + cartTotal.toFixed(2);
+        document.getElementById('cart-count').textContent = cartItems + (cartItems === 1 ? ' item' : ' items');
+        confirmText = `✅ ${qtys[id]}× ${name}${optLabels ? ' (' + optLabels + ')' : ''} added — £${total}`;
+      } else {
+        confirmText = `✅ Enquiry sent for ${name}${optLabels ? ' (' + optLabels + ')' : ''}. We'll contact you with pricing!`;
+      }
+
+      txt.textContent = confirmText;
+      msg.style.display = 'block';
+    }, 800);
+  }
+</script>
+</body>
+</html>
